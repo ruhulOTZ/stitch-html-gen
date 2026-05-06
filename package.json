@@ -1,0 +1,20 @@
+{
+  "name": "ion-stitch-sdk",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "generate": "node generate.mjs",
+    "apply-design": "node apply-design.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "type": "module",
+  "dependencies": {
+    "@google/stitch-sdk": "^0.1.1",
+    "dotenv": "^17.4.2",
+    "js-yaml": "^4.1.1"
+  }
+}
