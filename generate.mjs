@@ -13,90 +13,94 @@ use neutral placeholder copy instead (e.g. "Our Practice", "Our Doctors",
 "Contact Us", "(555) 000-0000"). The goal is a reusable template that any
 orthodontics clinic can adopt.
 
+All visual styling — color palette, typography, corner radius, spacing — is
+defined by the project's design system. Apply that design system consistently
+across every section. This prompt only describes structure, content, and
+layout intent.
+
 The page must have these 13 sections, top to bottom, in this exact order:
 
-1. TOP UTILITY BAR (slim, ~32px tall, primary-color background, white text):
-   - Left: three small white circular social icons — Facebook, Instagram,
-     TikTok.
-   - Right: three inline links separated by thin white dividers — a phone
-     icon + "(555) 000-0000", a calculator icon + "Payment Calculator", and
-     a heart-plus icon + "Refer a Patient". Subtle hover underline on each.
+1. TOP UTILITY BAR (slim, ~32px tall, dark branded fill, light text):
+   - Left: three small circular social icons — Facebook, Instagram, TikTok.
+   - Right: three inline links separated by thin dividers — a phone icon +
+     "(555) 000-0000", a calculator icon + "Payment Calculator", and a
+     heart-plus icon + "Refer a Patient". Subtle hover underline on each.
 
-2. MAIN NAVBAR (white background, ~80px tall, soft drop shadow underneath,
-   sticky):
-   - Left: logo mark (abstract smile or tooth glyph in the primary color)
-     beside a bold practice wordmark in dark text.
-   - Right: nav links in dark gray — "Our Practice | Services | Smile Gallery
-     | New Patients | Contact" — then a pill CTA button in the accent color
-     "Request Appointment" with a right-arrow icon.
+2. MAIN NAVBAR (~80px tall, soft drop shadow underneath, sticky):
+   - Left: logo mark (abstract smile or tooth glyph) beside a bold practice
+     wordmark.
+   - Right: nav links — "Our Practice | Services | Smile Gallery | New
+     Patients | Contact" — then a primary pill CTA button "Request
+     Appointment" with a right-arrow icon.
 
 3. HERO SECTION (split 50/50, ~520px tall):
    - Left half: full-bleed photo of a modern orthodontics treatment room
      (warm lighting, dental chair, professional feel).
-   - Right half: neutral/cream background, vertically centered — small
-     uppercase eyebrow "WELCOME TO OUR PRACTICE", a bold two-line display
-     headline ("Your Smile / Is Our Passion"), one warm subtitle sentence,
-     and a pill CTA button in the accent color "Schedule Free Consult".
+   - Right half: soft neutral fill, vertically centered — small uppercase
+     eyebrow "WELCOME TO OUR PRACTICE", a bold two-line display headline
+     ("Your Smile / Is Our Passion"), one warm subtitle sentence, and a
+     primary pill CTA button "Schedule Free Consult".
 
-4. "UPGRADING YOUR SMILE IS EASY" SECTION (white background):
+4. "UPGRADING YOUR SMILE IS EASY" SECTION:
    - Top row: left = eyebrow "GET STARTED", headline "Upgrading Your Smile
-     Is Easy", two lines of supporting copy, accent-color pill CTA "Schedule
+     Is Easy", two lines of supporting copy, primary pill CTA "Schedule
      Free Consult". Right = circular patient photo (~220px, soft shadow).
-   - Below the row: three large accent-color numbered step circles (01, 02,
-     03) evenly spaced, each with a one-line label underneath:
-     "Book Free Consult", "Custom Treatment Plan", "Start Your Journey".
+   - Below the row: three large filled numbered step circles (01, 02, 03)
+     evenly spaced, each with a one-line label underneath: "Book Free
+     Consult", "Custom Treatment Plan", "Start Your Journey".
 
-5. "YOUR SMILE'S JOURNEY STARTS HERE" SECTION (full-width tertiary/orange
-   background, ~600px tall):
-   - Left: eyebrow in white, large white headline "Your Smile's Journey /
-     Starts Here", three lines of practice-philosophy copy, white outline
-     pill CTA "Discover the Experience".
+5. "YOUR SMILE'S JOURNEY STARTS HERE" SECTION (full-bleed featured/highlight
+   section, ~600px tall, light text on a vivid filled background):
+   - Left: eyebrow, large headline "Your Smile's Journey / Starts Here",
+     three lines of practice-philosophy copy, outline pill CTA "Discover the
+     Experience".
    - Right: large rounded photo of a smiling patient with braces.
 
-6. "WE LOVE SERVING SMILES" SECTION (white background):
+6. "WE LOVE SERVING SMILES" SECTION:
    - Left: eyebrow "OUR DOCTORS", headline "We Love Serving Smiles",
      paragraph about the team's expertise.
    - Right: two stacked horizontal doctor cards — each has a square photo,
      a generic name placeholder ("Dr. First Last, DMD"), ~3 lines of bio,
-     and an accent-color text link "Meet [Name] →". Alternate photo
-     left/right between the two cards.
+     and a text link "Meet [Name] →". Alternate photo left/right between
+     the two cards.
 
-7. "SMILES FOR EVERYONE" SECTION (full-width tertiary/orange background):
-   - Centered top: eyebrow "WHO WE TREAT", large white headline "Smiles for
+7. "SMILES FOR EVERYONE" SECTION (full-bleed featured/highlight section,
+   light text on a vivid filled background):
+   - Centered top: eyebrow "WHO WE TREAT", large headline "Smiles for
      Everyone", small decorative flower/sun icon beside the headline.
    - Below, two columns:
      - Left: stacked collage of three rounded patient photos (child, teen,
        adult).
-     - Right: tall white card with three rows divided by thin lines —
-       "Children", "Teens", "Adults" — each with one sentence of copy and
-       two small inline text links (e.g., "Orthopedics →", "Clear Aligners →").
+     - Right: tall card with three rows divided by thin lines — "Children",
+       "Teens", "Adults" — each with one sentence of copy and two small
+       inline text links (e.g., "Orthopedics →", "Clear Aligners →").
 
-8. "TREATMENTS TAILORED TO YOU" SECTION (white background):
+8. "TREATMENTS TAILORED TO YOU" SECTION:
    - Eyebrow "WHAT WE OFFER", headline "Treatments Tailored To You",
      one-line subtitle.
    - 3-column card grid, each card: rounded photo on top, bold title,
-     one-paragraph description, accent text link "Learn More →":
+     one-paragraph description, primary text link "Learn More →":
      - Braces (close-up of patient with braces)
      - Clear Aligners (hand holding aligner tray)
      - Orthodontic Exams (dentist examining patient)
 
-9. "YOUR SMILE IS OUR PRIORITY" CTA SECTION (white background):
+9. "YOUR SMILE IS OUR PRIORITY" CTA SECTION:
    - Centered headline "Your Smile Is Our Priority".
-   - Accent-color pill CTA "Book Free Consultation" centered below.
+   - Primary pill CTA "Book Free Consultation" centered below.
    - Large full-width rounded banner photo of a smiling patient, with a
      hand-drawn script text overlay in the bottom-left corner.
 
-10. TESTIMONIALS SECTION (full-width primary/navy background, white text):
-    - Two-column header: left = eyebrow "OUR PATIENTS ARE", large white
-      headline "Hearing From Our Smiling Patients"; right = two-sentence
-      supporting paragraph.
-    - Three testimonial cards in a row (light-blue tint background), each:
-      Google "G" logo + 5 accent-color stars, quote paragraph, bold patient
+10. TESTIMONIALS SECTION (full-bleed dark branded section, light text):
+    - Two-column header: left = eyebrow "OUR PATIENTS ARE", large headline
+      "Hearing From Our Smiling Patients"; right = two-sentence supporting
+      paragraph.
+    - Three testimonial cards in a row (subtle tinted card background),
+      each: Google "G" logo + 5 filled stars, quote paragraph, bold patient
       first name.
-    - Below cards: carousel dot indicators left, accent pill CTA "Book Free
-      Consultation" right-aligned.
+    - Below cards: carousel dot indicators left, primary pill CTA "Book
+      Free Consultation" right-aligned.
 
-11. "FIND US NEAR YOU" SECTION (white background):
+11. "FIND US NEAR YOU" SECTION:
     - Centered eyebrow "FIND US NEAR YOU", headline "Convenient Locations".
     - Three columns separated by thin dividers:
       - Column 1 — "Our Practice": placeholder address lines, phone.
@@ -108,9 +112,9 @@ The page must have these 13 sections, top to bottom, in this exact order:
     A single panoramic photo of multiple smiling patients in a cheerful
     group scene.
 
-13. FOOTER (full-width primary/navy background, white text, generous padding):
+13. FOOTER (full-bleed dark branded section, light text, generous padding):
     - Four columns:
-      - Practice logo + wordmark + one-line tagline + accent pill CTA
+      - Practice logo + wordmark + one-line tagline + primary pill CTA
         "Schedule Free Consult".
       - "Quick Links": Our Practice, Services, Smile Gallery, New Patients,
         Contact.
