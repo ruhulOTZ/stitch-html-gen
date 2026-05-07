@@ -37,6 +37,7 @@ STITCH_API_KEY=your_api_key_here
 | Command | What it does |
 |---|---|
 | `npm run generate` | Full pipeline: sync design → generate → download → swap images |
+| `npm run variants` | Generate variants of the last generated screen |
 | `npm run apply-design` | Sync `DESIGN.md` to Stitch only (no generation) |
 | `npm run apply-images` | Re-run image swap on the latest output folder |
 
@@ -80,6 +81,25 @@ Available section keys: `hero`, `upgrading`, `journey`, `doctors`, `smilesForEve
 ### Page content & structure — `generate.mjs`
 
 Edit the `PROMPT` constant in `generate.mjs` to change the page sections, copy, or layout.
+
+## Generating variants
+
+After a `npm run generate`, explore alternative takes on the same screen:
+
+```bash
+npm run variants                                         # 3 variants, EXPLORE range
+npm run variants -- --count 5                           # up to 5 variants
+npm run variants -- --range REIMAGINE                   # radical changes
+npm run variants -- --range REFINE                      # subtle tweaks only
+npm run variants -- --aspects LAYOUT,COLOR_SCHEME       # constrain what changes
+npm run variants -- --prompt "Darker hero section with larger typography"
+```
+
+`--range` options: `REFINE` (subtle) · `EXPLORE` (balanced, default) · `REIMAGINE` (radical)
+
+`--aspects` options: `LAYOUT` · `COLOR_SCHEME` · `IMAGES` · `TEXT_FONT` · `TEXT_CONTENT`
+
+Each variant is saved to its own folder: `output/{timestamp}-v{n}-{slug}/`
 
 ## Output structure
 
