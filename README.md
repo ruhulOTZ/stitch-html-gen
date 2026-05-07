@@ -1,4 +1,4 @@
-# Ion Stitch SDK — Orthodontics Site Generator
+# Stitch SDK — Orthodontics Site Generator
 
 A pipeline that uses [Google's Stitch AI SDK](https://www.npmjs.com/package/@google/stitch-sdk) to generate a full-page orthodontics marketing website from a text prompt, apply a custom design system, and swap in curated images — all in one command.
 
