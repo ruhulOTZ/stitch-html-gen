@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { writeFile, readFile, mkdir } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
 import { stitch, StitchToolClient } from "@google/stitch-sdk";
 import yaml from "js-yaml";
 
@@ -26,20 +27,37 @@ The page must have these 13 sections, top to bottom, in this exact order:
      "(555) 000-0000", a calculator icon + "Payment Calculator", and a
      heart-plus icon + "Refer a Patient". Subtle hover underline on each.
 
-2. MAIN NAVBAR (~80px tall, soft drop shadow underneath, sticky):
+2. MAIN NAVBAR (~80px tall, soft drop shadow underneath, sticky, on hover topbar will be in top 0):
    - Left: logo mark (abstract smile or tooth glyph) beside a bold practice
      wordmark.
    - Right: nav links — "Our Practice | Services | Smile Gallery | New
      Patients | Contact" — then a primary pill CTA button "Request
      Appointment" with a right-arrow icon.
 
-3. HERO SECTION (split 50/50, ~520px tall):
-   - Left half: full-bleed photo of a modern orthodontics treatment room
-     (warm lighting, dental chair, professional feel).
-   - Right half: soft neutral fill, vertically centered — small uppercase
-     eyebrow "WELCOME TO OUR PRACTICE", a bold two-line display headline
-     ("Your Smile / Is Our Passion"), one warm subtitle sentence, and a
-     primary pill CTA button "Schedule Free Consult".
+3. HERO SECTION (full-width, ~720px tall, single immersive full-bleed
+   background photo covering the entire hero, with a subtle dark/branded
+   tint overlay layered on top for text legibility):
+   - Background image: a warm, inviting wide-angle photo of an inviting
+     dental practice interior — could be a kid-friendly themed reception/
+     play area, a softly lit treatment lounge, or a welcoming consultation
+     room. Photo should feel premium and intentional, not clinical.
+   - Centered content overlay (both vertically and horizontally centered
+     within the hero, max width ~700px):
+     - Small uppercase pill label at the top with a generic location
+       placeholder, e.g., "[CITY], [STATE]". Pill background is a slightly
+       darkened or translucent surface so it sits gently against the photo.
+     - Two-line display headline:
+       - Line 1: large light/white display text in a refined serif or
+         display font — "Where Healthy Smiles".
+       - Line 2: rendered in a hand-drawn script/cursive style, set inside
+         a pill-shaped filled accent-color background with white script
+         text — "Come to Shine".
+     - One short subtitle sentence in light/white text underneath the
+       headline (~max 18 words, soft tone).
+     - Two pill CTA buttons side-by-side, centered below the subtitle:
+       - Primary filled pill "Request an Appointment".
+       - Translucent dark outlined pill with a small phone-icon prefix and
+         a placeholder number "(555) 000-0000".
 
 4. "UPGRADING YOUR SMILE IS EASY" SECTION:
    - Top row: left = eyebrow "GET STARTED", headline "Upgrading Your Smile
@@ -231,16 +249,44 @@ if (screens.length === 0) {
 const screen = screens[0];
 console.log(`Got screen: "${screen.title}" (${screen.id})`);
 
-await mkdir(OUT_DIR, { recursive: true });
+const slug = (s) =>
+  s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50);
+const ts = (() => {
+  const d = new Date(), p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+})();
+const runDir = `${OUT_DIR}/${ts}-${slug(screen.title)}`;
+await mkdir(runDir, { recursive: true });
+
 const [htmlBytes, imgBytes] = await Promise.all([
-  downloadTo(screen.htmlCode.downloadUrl, `${OUT_DIR}/index.html`),
-  downloadTo(screen.screenshot.downloadUrl, `${OUT_DIR}/preview.png`),
+  downloadTo(screen.htmlCode.downloadUrl, `${runDir}/index.html`),
+  downloadTo(screen.screenshot.downloadUrl, `${runDir}/preview.png`),
 ]);
+
+await writeFile(`${runDir}/manifest.json`, JSON.stringify({
+  timestamp: new Date().toISOString(),
+  projectId: state.projectId,
+  screenId: screen.id,
+  screenTitle: screen.title,
+  designSystemId: state.designSystemId ?? null,
+  prompt: PROMPT,
+}, null, 2));
+
+await writeFile(`${OUT_DIR}/latest.txt`, runDir);
 
 state.lastScreenId = screen.id;
 state.lastScreenTitle = screen.title;
+state.lastRunDir = runDir;
 await saveState(state);
 
+console.log(`\nDownloaded to ${runDir}/`);
+console.log(`  index.html    (${htmlBytes} bytes)`);
+console.log(`  preview.png   (${imgBytes} bytes)`);
+console.log(`  manifest.json`);
+
+console.log(`\nApplying image overrides from images.json ...`);
+const r = spawnSync("node", ["apply-images.mjs", runDir], { stdio: "inherit" });
+if (r.status !== 0) console.warn("apply-images.mjs exited with non-zero status");
+
 console.log(`\nDone.`);
-console.log(`  output/index.html  (${htmlBytes} bytes)`);
-console.log(`  output/preview.png (${imgBytes} bytes)`);
+console.log(`Latest run path saved to output/latest.txt`);

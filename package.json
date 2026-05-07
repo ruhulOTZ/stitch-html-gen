@@ -5,7 +5,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "generate": "node generate.mjs",
-    "apply-design": "node apply-design.mjs"
+    "apply-design": "node apply-design.mjs",
+    "apply-images": "node apply-images.mjs"
   },
   "keywords": [],
   "author": "",

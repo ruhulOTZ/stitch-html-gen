@@ -1,0 +1,35 @@
+{
+  "_comment": "All URLs are from Unsplash CDN (free, no attribution required). Replace any of them by editing this file. Section keys map to <!-- N. NAME --> markers in the Stitch-generated HTML. For multi-image sections, use an array (assigned by position) or an object (matched by card heading text).",
+
+  "hero": "https://images.unsplash.com/photo-1722586663955-2f96a4c1f255?w=1600&auto=format&fit=crop",
+
+  "upgrading": "https://images.unsplash.com/photo-1634232058891-2c200c251507?w=600&auto=format&fit=crop",
+
+  "journey": "https://images.unsplash.com/photo-1634232058891-2c200c251507?w=1200&auto=format&fit=crop",
+
+  "doctors": [
+    "https://plus.unsplash.com/premium_photo-1681967053996-4275be0191e7?w=600&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1667133295308-9ef24f71952e?w=600&auto=format&fit=crop"
+  ],
+
+  "smilesForEveryone": [
+    "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=600&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1634232058891-2c200c251507?w=600&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1535295972055-1c762f4483e5?w=600&auto=format&fit=crop"
+  ],
+
+  "treatments": {
+    "Braces": "https://images.unsplash.com/photo-1634232058891-2c200c251507?w=800&auto=format&fit=crop",
+    "Aligners": "https://plus.unsplash.com/premium_photo-1673773401710-d23ef113e06f?w=800&auto=format&fit=crop",
+    "Exam": "https://images.unsplash.com/photo-1643660527098-559f89e45a92?w=800&auto=format&fit=crop"
+  },
+
+  "priority": "https://plus.unsplash.com/premium_photo-1708334031594-a7a118d384d2?w=1600&auto=format&fit=crop",
+
+  "smileGallery": [
+    "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1535295972055-1c762f4483e5?w=400&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1634232058891-2c200c251507?w=400&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1667133295308-9ef24f71952e?w=400&auto=format&fit=crop"
+  ]
+}
