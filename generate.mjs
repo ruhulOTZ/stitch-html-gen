@@ -7,140 +7,191 @@ import yaml from "js-yaml";
 const STATE_FILE = ".stitch-state.json";
 const OUT_DIR = "output";
 
+// CONTENT BRIEF — defines what data appears in each of the 13 sections.
+// Per-section layout instructions are injected at runtime via pickSectionLayouts().
 const PROMPT = `
 Design a single-page marketing website for a generic orthodontics practice.
-Do not use any specific practice name, doctor name, phone number, or address —
-use neutral placeholder copy instead (e.g. "Our Practice", "Our Doctors",
-"Contact Us", "(555) 000-0000"). The goal is a reusable template that any
-orthodontics clinic can adopt.
+Use only neutral placeholder copy — no real practice names, doctor names,
+phone numbers, or addresses (use "Our Practice", "Dr. First Last",
+"(555) 000-0000"). The goal is a reusable template any orthodontics clinic
+can adopt. All visual styling comes from the project design system.
+The LAYOUT DIRECTIVE at the end of this prompt defines how each section
+must be structured — follow it precisely.
 
-All visual styling — color palette, typography, corner radius, spacing — is
-defined by the project's design system. Apply that design system consistently
-across every section. This prompt only describes structure, content, and
-layout intent.
+The page has 13 sections in this exact order:
 
-The page must have these 13 sections, top to bottom, in this exact order:
+1. TOP UTILITY BAR
+   Data: Social icons (Facebook, Instagram, TikTok). Quick-links: phone icon
+   + "(555) 000-0000", calculator icon + "Payment Calculator", heart-plus icon
+   + "Refer a Patient". Subtle hover underline on each link.
 
-1. TOP UTILITY BAR (slim, ~32px tall, dark branded fill, light text):
-   - Left: three small circular social icons — Facebook, Instagram, TikTok.
-   - Right: three inline links separated by thin dividers — a phone icon +
-     "(555) 000-0000", a calculator icon + "Payment Calculator", and a
-     heart-plus icon + "Refer a Patient". Subtle hover underline on each.
+2. MAIN NAVBAR
+   Data: Logo mark (abstract tooth or smile glyph) + practice wordmark. Nav
+   links: "Our Practice | Services | Smile Gallery | New Patients | Contact".
+   Primary CTA pill button "Request Appointment" with a right-arrow icon.
 
-2. MAIN NAVBAR (~80px tall, soft drop shadow underneath, sticky, on hover topbar will be in top 0):
-   - Left: logo mark (abstract smile or tooth glyph) beside a bold practice
-     wordmark.
-   - Right: nav links — "Our Practice | Services | Smile Gallery | New
-     Patients | Contact" — then a primary pill CTA button "Request
-     Appointment" with a right-arrow icon.
+3. HERO
+   Data: Location pill label "[CITY], [STATE]". Two-line headline — Line 1:
+   "Where Healthy Smiles", Line 2: "Come to Shine" (script/accent style).
+   Short subtitle (~18 words). CTAs: "Request an Appointment" (primary filled)
+   + "(555) 000-0000" (secondary outlined with phone icon). One premium photo
+   of a warm, inviting dental practice interior.
 
-3. HERO SECTION (full-width, ~720px tall, single immersive full-bleed
-   background photo covering the entire hero, with a subtle dark/branded
-   tint overlay layered on top for text legibility):
-   - Background image: a warm, inviting wide-angle photo of an inviting
-     dental practice interior — could be a kid-friendly themed reception/
-     play area, a softly lit treatment lounge, or a welcoming consultation
-     room. Photo should feel premium and intentional, not clinical.
-   - Centered content overlay (both vertically and horizontally centered
-     within the hero, max width ~700px):
-     - Small uppercase pill label at the top with a generic location
-       placeholder, e.g., "[CITY], [STATE]". Pill background is a slightly
-       darkened or translucent surface so it sits gently against the photo.
-     - Two-line display headline:
-       - Line 1: large light/white display text in a refined serif or
-         display font — "Where Healthy Smiles".
-       - Line 2: rendered in a hand-drawn script/cursive style, set inside
-         a pill-shaped filled accent-color background with white script
-         text — "Come to Shine".
-     - One short subtitle sentence in light/white text underneath the
-       headline (~max 18 words, soft tone).
-     - Two pill CTA buttons side-by-side, centered below the subtitle:
-       - Primary filled pill "Request an Appointment".
-       - Translucent dark outlined pill with a small phone-icon prefix and
-         a placeholder number "(555) 000-0000".
+4. HOW IT WORKS (UPGRADING YOUR SMILE IS EASY)
+   Data: Eyebrow "GET STARTED". Headline "Upgrading Your Smile Is Easy".
+   Supporting copy (2 lines). CTA "Schedule Free Consult". One patient photo.
+   Three numbered steps: 01 "Book Free Consult", 02 "Custom Treatment Plan",
+   03 "Start Your Journey" — each with a one-line label.
 
-4. "UPGRADING YOUR SMILE IS EASY" SECTION:
-   - Top row: left = eyebrow "GET STARTED", headline "Upgrading Your Smile
-     Is Easy", two lines of supporting copy, primary pill CTA "Schedule
-     Free Consult". Right = circular patient photo (~220px, soft shadow).
-   - Below the row: three large filled numbered step circles (01, 02, 03)
-     evenly spaced, each with a one-line label underneath: "Book Free
-     Consult", "Custom Treatment Plan", "Start Your Journey".
+5. PRACTICE PHILOSOPHY (YOUR SMILE'S JOURNEY STARTS HERE)
+   Data: Eyebrow text. Headline "Your Smile's Journey Starts Here". Three
+   lines of practice-philosophy copy. CTA "Discover the Experience". One
+   large photo of a smiling patient with braces.
 
-5. "YOUR SMILE'S JOURNEY STARTS HERE" SECTION (full-bleed featured/highlight
-   section, ~600px tall, light text on a vivid filled background):
-   - Left: eyebrow, large headline "Your Smile's Journey / Starts Here",
-     three lines of practice-philosophy copy, outline pill CTA "Discover the
-     Experience".
-   - Right: large rounded photo of a smiling patient with braces.
+6. MEET THE DOCTORS (WE LOVE SERVING SMILES)
+   Data: Eyebrow "OUR DOCTORS". Headline "We Love Serving Smiles". Intro
+   paragraph about the team. Two doctor profiles — each: photo, name
+   "Dr. First Last, DMD", 2-3 sentence bio, text link "Meet [Name] →".
 
-6. "WE LOVE SERVING SMILES" SECTION:
-   - Left: eyebrow "OUR DOCTORS", headline "We Love Serving Smiles",
-     paragraph about the team's expertise.
-   - Right: two stacked horizontal doctor cards — each has a square photo,
-     a generic name placeholder ("Dr. First Last, DMD"), ~3 lines of bio,
-     and a text link "Meet [Name] →". Alternate photo left/right between
-     the two cards.
+7. WHO WE TREAT (SMILES FOR EVERYONE)
+   Data: Eyebrow "WHO WE TREAT". Headline "Smiles for Everyone". Small
+   decorative icon beside the headline. Three patient categories:
+   - Children: one-line description + "Orthopedics →" + "Space Maintainers →"
+   - Teens: one-line description + "Braces →" + "Clear Aligners →"
+   - Adults: one-line description + "Invisalign →" + "Retainers →"
+   Three patient photos — one per age group.
 
-7. "SMILES FOR EVERYONE" SECTION (full-bleed featured/highlight section,
-   light text on a vivid filled background):
-   - Centered top: eyebrow "WHO WE TREAT", large headline "Smiles for
-     Everyone", small decorative flower/sun icon beside the headline.
-   - Below, two columns:
-     - Left: stacked collage of three rounded patient photos (child, teen,
-       adult).
-     - Right: tall card with three rows divided by thin lines — "Children",
-       "Teens", "Adults" — each with one sentence of copy and two small
-       inline text links (e.g., "Orthopedics →", "Clear Aligners →").
+8. TREATMENTS (TREATMENTS TAILORED TO YOU)
+   Data: Eyebrow "WHAT WE OFFER". Headline "Treatments Tailored To You".
+   One-line subtitle. Three services:
+   - Braces: photo (patient with braces), title, paragraph, "Learn More →"
+   - Clear Aligners: photo (hand holding aligner tray), title, paragraph, "Learn More →"
+   - Orthodontic Exams: photo (dentist + patient), title, paragraph, "Learn More →"
 
-8. "TREATMENTS TAILORED TO YOU" SECTION:
-   - Eyebrow "WHAT WE OFFER", headline "Treatments Tailored To You",
-     one-line subtitle.
-   - 3-column card grid, each card: rounded photo on top, bold title,
-     one-paragraph description, primary text link "Learn More →":
-     - Braces (close-up of patient with braces)
-     - Clear Aligners (hand holding aligner tray)
-     - Orthodontic Exams (dentist examining patient)
+9. MID-PAGE CTA BANNER (YOUR SMILE IS OUR PRIORITY)
+   Data: Headline "Your Smile Is Our Priority". Primary CTA "Book Free
+   Consultation". One large banner photo of a smiling patient.
 
-9. "YOUR SMILE IS OUR PRIORITY" CTA SECTION:
-   - Centered headline "Your Smile Is Our Priority".
-   - Primary pill CTA "Book Free Consultation" centered below.
-   - Large full-width rounded banner photo of a smiling patient, with a
-     hand-drawn script text overlay in the bottom-left corner.
+10. TESTIMONIALS
+    Data: Eyebrow "OUR PATIENTS ARE". Headline "Hearing From Our Smiling
+    Patients". Supporting paragraph (2 sentences). Three reviews — each:
+    Google "G" logo, 5 filled stars, quote paragraph, patient first name.
+    Carousel dot indicators. CTA "Book Free Consultation".
 
-10. TESTIMONIALS SECTION (full-bleed dark branded section, light text):
-    - Two-column header: left = eyebrow "OUR PATIENTS ARE", large headline
-      "Hearing From Our Smiling Patients"; right = two-sentence supporting
-      paragraph.
-    - Three testimonial cards in a row (subtle tinted card background),
-      each: Google "G" logo + 5 filled stars, quote paragraph, bold patient
-      first name.
-    - Below cards: carousel dot indicators left, primary pill CTA "Book
-      Free Consultation" right-aligned.
+11. LOCATIONS (FIND US NEAR YOU)
+    Data: Eyebrow "FIND US NEAR YOU". Headline "Convenient Locations". Three
+    info columns: (1) "Our Practice" — address + phone, (2) "New Patients" —
+    portal link + note, (3) "Office Hours" — Mon–Fri rows with placeholder times.
 
-11. "FIND US NEAR YOU" SECTION:
-    - Centered eyebrow "FIND US NEAR YOU", headline "Convenient Locations".
-    - Three columns separated by thin dividers:
-      - Column 1 — "Our Practice": placeholder address lines, phone.
-      - Column 2 — "New Patients": link "Existing Patient Portal", one-line
-        note about the portal.
-      - Column 3 — "Office Hours": Mon–Fri rows with placeholder times.
+12. SMILE GALLERY
+    Data: Multiple patient photos displayed as a gallery or strip. No headline
+    or copy — purely visual.
 
-12. SMILE GALLERY BANNER (full-width photo strip, ~280px tall, no overlay):
-    A single panoramic photo of multiple smiling patients in a cheerful
-    group scene.
-
-13. FOOTER (full-bleed dark branded section, light text, generous padding):
-    - Four columns:
-      - Practice logo + wordmark + one-line tagline + primary pill CTA
-        "Schedule Free Consult".
-      - "Quick Links": Our Practice, Services, Smile Gallery, New Patients,
-        Contact.
-      - "Contact Us": placeholder phone, email, address.
-      - "Follow Us": circular Facebook, Instagram, TikTok icons.
-    - Thin divider then bottom bar: copyright left, "Privacy Policy | Terms"
-      right.
+13. FOOTER
+    Data: Column 1 — logo + wordmark + tagline + "Schedule Free Consult" CTA.
+    Column 2 — "Quick Links": Our Practice, Services, Smile Gallery, New
+    Patients, Contact. Column 3 — "Contact Us": phone, email, address.
+    Column 4 — "Follow Us": circular Facebook, Instagram, TikTok icons.
+    Bottom bar: copyright left, "Privacy Policy | Terms" right.
 `.trim();
+
+// ---------------------------------------------------------------------------
+// Per-section layout pools — each section independently picks one option.
+// ---------------------------------------------------------------------------
+const SECTION_LAYOUT_POOL = {
+  utilityBar: [
+    { id: "UB-A", desc: "Full-width dark branded bar (~32px). Social icons left, quick-links right, separated by thin dividers." },
+    { id: "UB-B", desc: "Full-width branded bar (~40px). Social icons left cluster, quick-links right cluster, a thin vertical separator in center. Slightly more prominent." },
+    { id: "UB-C", desc: "Full-width branded bar that collapses to a 4px accent line when not hovered. On hover it smoothly expands to reveal social icons and quick-links." },
+  ],
+  navbar: [
+    { id: "NAV-A", desc: "Sticky full-width opaque navbar from page load. Logo left, nav links center, CTA button right. Soft drop shadow beneath." },
+    { id: "NAV-B", desc: "Transparent navbar over the hero — logo left, links right. Transitions to solid branded background with drop shadow on scroll." },
+    { id: "NAV-C", desc: "Large editorial header: logo prominently left, nav links spread across the right half, CTA far right. Slightly taller (~96px)." },
+    { id: "NAV-D", desc: "Floating pill navbar — not full-width. Centered as a card with rounded corners and a drop shadow, hovering above the page content." },
+  ],
+  hero: [
+    { id: "H-A", desc: "Full-bleed background photo with a dark/branded tint overlay. All content (location pill, 2-line headline, subtitle, 2 CTAs) centered horizontally and vertically over the photo." },
+    { id: "H-B", desc: "50/50 horizontal split. Left half: light background, left-aligned location pill at top, large headline, subtitle, two CTAs stacked. Right half: full-height portrait photo bleeding to the edge." },
+    { id: "H-C", desc: "Left-anchored (~55%). Location pill, large headline, subtitle, two side-by-side CTAs all left-aligned. Right side: artistic collage of 2-3 overlapping rounded photos." },
+    { id: "H-D", desc: "Full-viewport-height (100vh) photo background. Content block pinned to bottom-left corner with a frosted-glass or gradient backing. Headline in very large display size." },
+  ],
+  process: [
+    { id: "P-A", desc: "Top row: eyebrow + headline left, circular patient photo right. Below: three large filled numbered badge circles (01 02 03) evenly spaced full-width, each with step label below." },
+    { id: "P-B", desc: "Horizontal timeline. Three numbered circles connected by a dashed line across the full width. Step title below each circle, one-line copy below title. Eyebrow + headline + CTA above." },
+    { id: "P-C", desc: "Three bento-style cards side by side. Each card: different accent background color, large step number top-left, icon center, step label bottom. CTA below the row." },
+    { id: "P-D", desc: "Alternating step rows with a vertical center line. Step 1: number badge left, content right. Step 2: content left, number badge right. Step 3: number badge left, content right." },
+  ],
+  philosophy: [
+    { id: "PH-A", desc: "Full-bleed section with vivid branded background. Left 55%: eyebrow, headline, 3 lines copy, CTA. Right 45%: large rounded photo bleeding to section edge." },
+    { id: "PH-B", desc: "Two equal columns on white/neutral background. Left: eyebrow + large headline + copy + CTA. Right: photo with a colored accent block offset behind it (decorative shadow effect)." },
+    { id: "PH-C", desc: "Full-width card: left third = tall photo, center = eyebrow + headline + copy, right = CTA button + a pull-quote or stat. Subtle branded card background." },
+    { id: "PH-D", desc: "Full-bleed photo taking top 55% of the section. A frosted-glass or white card overlaps the photo at the bottom, containing eyebrow, headline, copy, and CTA." },
+  ],
+  doctors: [
+    { id: "DR-A", desc: "Zigzag alternating rows. Doctor 1: large photo left, text (name, bio, link) right. Doctor 2: text left, large photo right. White background, generous spacing." },
+    { id: "DR-B", desc: "Two cards side by side. Each card: squared photo taking the upper 55%, name + credentials + bio + link stacked in the lower card area. Subtle hairline border." },
+    { id: "DR-C", desc: "Two wide horizontal cards stacked. Each: circular portrait photo left (~140px), name + credentials + bio + link on the right. Light tinted card background." },
+    { id: "DR-D", desc: "Magazine spread. Doctor 1 gets left 50% with a large editorial photo and name overlay at bottom. Doctor 2 is a smaller card on the right, slightly overlapping Doctor 1's area." },
+  ],
+  whoWeTreat: [
+    { id: "WT-A", desc: "Two columns. Left: stacked collage of 3 rounded patient photos. Right: tall card split into 3 rows by thin lines — Children / Teens / Adults — each row has description + 2 text links." },
+    { id: "WT-B", desc: "Three equal vertical cards side by side. Each card: full-height patient photo background, gradient overlay, category name near top, description + 2 links pinned to bottom." },
+    { id: "WT-C", desc: "Three horizontal rows full-width, separated by thin dividers. Each row: patient photo left (120px square), category name + description center, 2 text links right." },
+    { id: "WT-D", desc: "Tabbed interface. Three tabs at top: Children | Teens | Adults. Active tab shows: large photo left, description + 2 links right. Content animates on tab switch." },
+  ],
+  treatments: [
+    { id: "TR-A", desc: "Three equal-width cards in a horizontal row. Each card: rounded photo on top, bold title, one-paragraph description, 'Learn More →' text link at bottom." },
+    { id: "TR-B", desc: "Asymmetric 2+1 grid. Two smaller cards stacked in left column. One large featured card in right column with a bigger photo and more prominent title." },
+    { id: "TR-C", desc: "Three tall feature cards with full-bleed background photos. Each: gradient overlay from bottom, service title + short description + 'Learn More →' overlaid on the photo." },
+    { id: "TR-D", desc: "Split layout. Large photo left (~45%). Right: three expandable accordion rows — each row: icon + title + collapsed description, expands on click to reveal full text." },
+  ],
+  ctaBanner: [
+    { id: "CB-A", desc: "Full-bleed photo behind the section. Dark semi-transparent overlay. Headline and CTA button centered both horizontally and vertically over the overlay." },
+    { id: "CB-B", desc: "Full-bleed vivid branded background color — no photo. Very large centered headline, one-line subtitle below, one large CTA button. High contrast, clean." },
+    { id: "CB-C", desc: "Two-column split. Left: large bold headline + one supporting line. Right: tall banner photo with the CTA button overlaid at the bottom-right corner of the photo." },
+    { id: "CB-D", desc: "Thin horizontal banner strip. Headline left-aligned. CTA button right-aligned. Branded background. Small decorative patient photo as an accent, not a full background." },
+  ],
+  testimonials: [
+    { id: "TM-A", desc: "Full-bleed dark branded background. Two-column header: eyebrow + headline left, supporting paragraph right. Three tinted testimonial cards in a row. Dot indicators left, CTA right-aligned below." },
+    { id: "TM-B", desc: "Light background. One large featured testimonial centered with oversized quote marks. Below: two smaller secondary testimonials side by side. CTA below." },
+    { id: "TM-C", desc: "Horizontal carousel — one full-width testimonial visible at a time. Large quote text, stars, patient name. Prev/next arrows on sides, dot indicators below. CTA below dots." },
+    { id: "TM-D", desc: "Masonry offset grid. Three columns of testimonial cards with varying heights, slight overlaps, and drop shadows. Stars + quote visible; name at card bottom." },
+  ],
+  locations: [
+    { id: "LC-A", desc: "Three columns separated by thin vertical dividers. Col 1: Our Practice (address, phone). Col 2: New Patients (portal link, note). Col 3: Office Hours (Mon–Fri rows). Centered eyebrow + headline above." },
+    { id: "LC-B", desc: "Single centered column. Three info blocks stacked, each: icon + heading + content. Separated by thin horizontal rules. Centered eyebrow + headline above." },
+    { id: "LC-C", desc: "Two columns. Left: Our Practice + Office Hours stacked. Right: large placeholder map illustration with New Patients info below it." },
+  ],
+  gallery: [
+    { id: "GL-A", desc: "Full-width horizontal photo strip, ~280px tall. Multiple patient photos in a seamless continuous row. No text, no gaps." },
+    { id: "GL-B", desc: "Grid of 6 equal square photos in a 3×2 arrangement with small uniform gaps between them." },
+    { id: "GL-C", desc: "Bento photo grid: one large photo left (~50% width), five smaller photos in a 2-col grid on the right. No text overlay." },
+  ],
+  footer: [
+    { id: "FT-A", desc: "Full-bleed dark branded background. Four equal columns: (1) logo+tagline+CTA, (2) Quick Links, (3) Contact Us, (4) Follow Us. Thin divider then bottom bar: copyright left, policy links right." },
+    { id: "FT-B", desc: "Two-row footer on dark background. Top row: logo+tagline left, social icons right. Thin divider. Below: three columns for Quick Links, Contact Us, Office Hours. Copyright bar at very bottom." },
+    { id: "FT-C", desc: "Dark background. Wide first column (~40%): logo + tagline + short blurb + CTA. Three narrower columns: Quick Links, Contact, Follow Us. Copyright bar below." },
+  ],
+};
+
+function pickSectionLayouts() {
+  return {
+    utilityBar:   pick(SECTION_LAYOUT_POOL.utilityBar),
+    navbar:       pick(SECTION_LAYOUT_POOL.navbar),
+    hero:         pick(SECTION_LAYOUT_POOL.hero),
+    process:      pick(SECTION_LAYOUT_POOL.process),
+    philosophy:   pick(SECTION_LAYOUT_POOL.philosophy),
+    doctors:      pick(SECTION_LAYOUT_POOL.doctors),
+    whoWeTreat:   pick(SECTION_LAYOUT_POOL.whoWeTreat),
+    treatments:   pick(SECTION_LAYOUT_POOL.treatments),
+    ctaBanner:    pick(SECTION_LAYOUT_POOL.ctaBanner),
+    testimonials: pick(SECTION_LAYOUT_POOL.testimonials),
+    locations:    pick(SECTION_LAYOUT_POOL.locations),
+    gallery:      pick(SECTION_LAYOUT_POOL.gallery),
+    footer:       pick(SECTION_LAYOUT_POOL.footer),
+  };
+}
 
 const FONT_ENUMS = new Set([
   "BE_VIETNAM_PRO","EPILOGUE","INTER","LEXEND","MANROPE","NEWSREADER",
@@ -231,12 +282,12 @@ function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 function randomizeTheme() {
   return {
-    palette:       pick(PALETTE_POOL),
-    archetype:     pick(STYLE_ARCHETYPES),
-    headlineFont:  pick(HEADLINE_FONT_POOL),
-    bodyFont:      pick(BODY_FONT_POOL),
-    roundness:     pick(ROUNDNESS_POOL),
-    colorMode:     pick(COLOR_MODE_POOL),
+    palette:      pick(PALETTE_POOL),
+    archetype:    pick(STYLE_ARCHETYPES),
+    headlineFont: pick(HEADLINE_FONT_POOL),
+    bodyFont:     pick(BODY_FONT_POOL),
+    roundness:    pick(ROUNDNESS_POOL),
+    colorMode:    pick(COLOR_MODE_POOL),
   };
 }
 
@@ -317,29 +368,56 @@ if (!state.projectId) {
   console.log(`Reusing project ${state.projectId}`);
 }
 
-// Pick a fresh random theme and build the variation-seeded prompt
+// Pick a fresh random theme + independent layout per section
 const theme = randomizeTheme();
-console.log(`\n┌─ Design Variation ─────────────────────────────────`);
+const sectionLayouts = pickSectionLayouts();
+
+console.log(`\n┌─ Design Variation ──────────────────────────────────────────────────`);
 console.log(`│  Palette   : ${theme.palette.name} (${theme.palette.primary})`);
 console.log(`│  Archetype : [${theme.archetype.id}] ${theme.archetype.name}`);
 console.log(`│  Headline  : ${theme.headlineFont}`);
 console.log(`│  Body      : ${theme.bodyFont}`);
 console.log(`│  Roundness : ${theme.roundness}`);
 console.log(`│  Mode      : ${theme.colorMode}`);
-console.log(`└────────────────────────────────────────────────────\n`);
+console.log(`│  Layouts   :`);
+Object.entries(sectionLayouts).forEach(([k, v]) => {
+  console.log(`│    ${k.padEnd(14)}: [${v.id}]`);
+});
+console.log(`└─────────────────────────────────────────────────────────────────────\n`);
+
+const layoutDirective = [
+  `=== LAYOUT DIRECTIVE — implement each section EXACTLY as specified below ===`,
+  ``,
+  `[${sectionLayouts.utilityBar.id}]   SECTION 1  TOP UTILITY BAR  : ${sectionLayouts.utilityBar.desc}`,
+  `[${sectionLayouts.navbar.id}]       SECTION 2  MAIN NAVBAR       : ${sectionLayouts.navbar.desc}`,
+  `[${sectionLayouts.hero.id}]         SECTION 3  HERO              : ${sectionLayouts.hero.desc}`,
+  `[${sectionLayouts.process.id}]      SECTION 4  HOW IT WORKS      : ${sectionLayouts.process.desc}`,
+  `[${sectionLayouts.philosophy.id}]   SECTION 5  PHILOSOPHY        : ${sectionLayouts.philosophy.desc}`,
+  `[${sectionLayouts.doctors.id}]      SECTION 6  DOCTORS           : ${sectionLayouts.doctors.desc}`,
+  `[${sectionLayouts.whoWeTreat.id}]   SECTION 7  WHO WE TREAT      : ${sectionLayouts.whoWeTreat.desc}`,
+  `[${sectionLayouts.treatments.id}]   SECTION 8  TREATMENTS        : ${sectionLayouts.treatments.desc}`,
+  `[${sectionLayouts.ctaBanner.id}]    SECTION 9  CTA BANNER        : ${sectionLayouts.ctaBanner.desc}`,
+  `[${sectionLayouts.testimonials.id}] SECTION 10 TESTIMONIALS       : ${sectionLayouts.testimonials.desc}`,
+  `[${sectionLayouts.locations.id}]    SECTION 11 LOCATIONS          : ${sectionLayouts.locations.desc}`,
+  `[${sectionLayouts.gallery.id}]      SECTION 12 SMILE GALLERY      : ${sectionLayouts.gallery.desc}`,
+  `[${sectionLayouts.footer.id}]       SECTION 13 FOOTER             : ${sectionLayouts.footer.desc}`,
+  ``,
+  `Each section above is INDEPENDENT — do not apply one section's layout style to another.`,
+  `=== END LAYOUT DIRECTIVE ===`,
+].join("\n");
 
 const FINAL_PROMPT = [
   PROMPT,
   "",
-  `--- DESIGN VARIATION SEED [${theme.archetype.id}] ---`,
-  `Style archetype: "${theme.archetype.name}"`,
-  theme.archetype.description,
-  `Color palette: ${theme.palette.name}. Primary ${theme.palette.primary}, Secondary ${theme.palette.secondary}, Tertiary ${theme.palette.tertiary}.`,
+  layoutDirective,
+  "",
+  `=== VISUAL STYLE SEED [${theme.archetype.id}] ===`,
+  `Archetype: "${theme.archetype.name}" — ${theme.archetype.description}`,
+  `Palette: ${theme.palette.name}. Primary ${theme.palette.primary}, Secondary ${theme.palette.secondary}, Tertiary ${theme.palette.tertiary}.`,
   theme.colorMode === "DARK"
-    ? "Color mode: DARK — use dark backgrounds with light/white text throughout the entire page."
-    : "Color mode: LIGHT — use white and very light backgrounds with rich dark text.",
-  "This variation seed must directly influence: section background choices, layout density, image treatment style, card arrangement, and overall visual rhythm. Every section should feel cohesive with the chosen archetype.",
-  `--- END SEED ---`,
+    ? "Color mode: DARK — dark backgrounds, light text throughout."
+    : "Color mode: LIGHT — white/cream backgrounds, rich dark text.",
+  `=== END STYLE SEED ===`,
 ].join("\n").trim();
 
 await syncDesignSystem(state.projectId, state, theme);
@@ -384,14 +462,17 @@ await writeFile(`${runDir}/manifest.json`, JSON.stringify({
   screenId: screen.id,
   screenTitle: screen.title,
   designSystemId: state.designSystemId ?? null,
-  theme: {
+  variation: {
+    archetype:    `[${theme.archetype.id}] ${theme.archetype.name}`,
     palette:      theme.palette.name,
     primaryColor: theme.palette.primary,
-    archetype:    `[${theme.archetype.id}] ${theme.archetype.name}`,
     headlineFont: theme.headlineFont,
     bodyFont:     theme.bodyFont,
     roundness:    theme.roundness,
     colorMode:    theme.colorMode,
+    sectionLayouts: Object.fromEntries(
+      Object.entries(sectionLayouts).map(([k, v]) => [k, v.id])
+    ),
   },
   prompt: FINAL_PROMPT,
 }, null, 2));
