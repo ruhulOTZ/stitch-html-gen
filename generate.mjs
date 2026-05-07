@@ -152,6 +152,96 @@ const FONT_ENUMS = new Set([
 const toFontEnum = (f) => { const k = (f||"").trim().toUpperCase().replace(/[\s-]+/g,"_"); return FONT_ENUMS.has(k) ? k : "DM_SANS"; };
 const toPxRoundness = (v) => { const n = parseInt(v,10); return n>=9999?"ROUND_FULL":n>=12?"ROUND_TWELVE":n>=8?"ROUND_EIGHT":"ROUND_FOUR"; };
 
+// ---------------------------------------------------------------------------
+// Curated randomization pools — every run gets a fresh visual identity
+// ---------------------------------------------------------------------------
+
+const PALETTE_POOL = [
+  { name: "Ocean Trust",       primary: "#1B3A5C", secondary: "#F26B7A", tertiary: "#F5A623" },
+  { name: "Sage & Gold",       primary: "#2D5016", secondary: "#D4A853", tertiary: "#C17732" },
+  { name: "Plum & Teal",       primary: "#4A1942", secondary: "#2BBFBF", tertiary: "#F7A800" },
+  { name: "Slate & Coral",     primary: "#2C3E50", secondary: "#E74C3C", tertiary: "#3498DB" },
+  { name: "Forest & Peach",    primary: "#1E4D40", secondary: "#FF8C69", tertiary: "#FFD700" },
+  { name: "Midnight Berry",    primary: "#1A1A2E", secondary: "#E94560", tertiary: "#F5A623" },
+  { name: "Steel & Lime",      primary: "#2B3A4B", secondary: "#7CB518", tertiary: "#F0A500" },
+  { name: "Dusty Rose Pro",    primary: "#5C2D3A", secondary: "#E8A598", tertiary: "#7FB3D3" },
+  { name: "Arctic Blue",       primary: "#0D3B66", secondary: "#FAA916", tertiary: "#60AFFF" },
+  { name: "Charcoal & Violet", primary: "#2D2D3A", secondary: "#9B59B6", tertiary: "#1ABC9C" },
+];
+
+const HEADLINE_FONT_POOL = [
+  "DM_SANS", "MANROPE", "PLUS_JAKARTA_SANS", "SPACE_GROTESK", "SORA",
+  "EPILOGUE", "HANKEN_GROTESK", "MONTSERRAT", "GEIST", "WORK_SANS",
+];
+
+const BODY_FONT_POOL = [
+  "DM_SANS", "INTER", "NUNITO_SANS", "SOURCE_SANS_THREE", "MANROPE",
+  "ARIMO", "IBM_PLEX_SANS", "LEXEND", "RUBIK", "PUBLIC_SANS",
+];
+
+const ROUNDNESS_POOL = ["ROUND_TWO", "ROUND_FOUR", "ROUND_EIGHT", "ROUND_TWELVE", "ROUND_FULL"];
+
+// 3:1 bias toward light mode
+const COLOR_MODE_POOL = ["LIGHT", "LIGHT", "LIGHT", "DARK"];
+
+const STYLE_ARCHETYPES = [
+  {
+    id: "A",
+    name: "Bold & Geometric",
+    description:
+      "Oversized display type, strong grid-based layout, high-contrast hero with full-bleed imagery. " +
+      "Sections alternate dramatically between dark branded fills and clean white. " +
+      "Prefer bold typographic moments over decorative illustration.",
+  },
+  {
+    id: "B",
+    name: "Warm Editorial",
+    description:
+      "Magazine-style layouts with large editorial photography as the dominant visual. " +
+      "Mix a refined serif headline with a clean sans body. " +
+      "Sections feel spacious, unhurried, and editorial — like a premium health & lifestyle publication.",
+  },
+  {
+    id: "C",
+    name: "Minimal Clean",
+    description:
+      "Generous whitespace is the hero. Color is used sparingly — one accent per section maximum. " +
+      "Subtle hairline dividers separate content blocks. Let the content breathe. " +
+      "Avoid heavy filled backgrounds; prefer white and very pale tints.",
+  },
+  {
+    id: "D",
+    name: "Vibrant & Energetic",
+    description:
+      "Bright accent fills on alternating sections, bold pill-shaped elements, playful icon treatments. " +
+      "High-energy layout with curved or wave-shaped section separators. " +
+      "Typography is approachable and rounded; imagery is dynamic and candid.",
+  },
+  {
+    id: "E",
+    name: "Dark & Luxe",
+    description:
+      "Dark hero and alternating dark sections with glowing accent color highlights. " +
+      "Premium, spa-like atmosphere. Heavy use of full-bleed photography with subtle tint overlays. " +
+      "Typography is elegant and precise; spacing is generous and deliberate.",
+  },
+];
+
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function randomizeTheme() {
+  return {
+    palette:       pick(PALETTE_POOL),
+    archetype:     pick(STYLE_ARCHETYPES),
+    headlineFont:  pick(HEADLINE_FONT_POOL),
+    bodyFont:      pick(BODY_FONT_POOL),
+    roundness:     pick(ROUNDNESS_POOL),
+    colorMode:     pick(COLOR_MODE_POOL),
+  };
+}
+
+// ---------------------------------------------------------------------------
+
 const client = new StitchToolClient({ apiKey: process.env.STITCH_API_KEY });
 
 async function loadState() {
@@ -159,25 +249,25 @@ async function loadState() {
 }
 async function saveState(s) { await writeFile(STATE_FILE, JSON.stringify(s, null, 2)); }
 
-async function syncDesignSystem(projectId, state) {
-  let md;
-  try { md = await readFile("DESIGN.md", "utf8"); } catch { return; }
+async function syncDesignSystem(projectId, state, theme) {
+  // Always pass the DESIGN.md prose for context, but override every
+  // structured token with the live randomized theme so each run differs.
+  let md = "";
+  try { md = await readFile("DESIGN.md", "utf8"); } catch { /* no-op */ }
 
-  const match = md.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  if (!match) return;
-  const front = yaml.load(match[1]);
+  const displayName = `${theme.palette.name} – ${theme.archetype.name}`;
 
   const designSystem = {
-    displayName: front.name ?? "Design System",
+    displayName,
     theme: {
-      bodyFont: toFontEnum(front.typography?.["body-md"]?.fontFamily),
-      headlineFont: toFontEnum(front.typography?.h1?.fontFamily),
-      labelFont: toFontEnum(front.typography?.["label-caps"]?.fontFamily),
-      colorMode: "LIGHT",
-      colorVariant: "FIDELITY",
-      customColor: front.colors?.primary ?? "#000000",
-      roundness: toPxRoundness(front.rounded?.md ?? 8),
-      designMd: md,
+      headlineFont:  theme.headlineFont,
+      bodyFont:      theme.bodyFont,
+      labelFont:     theme.bodyFont,   // use body font for labels
+      colorMode:     theme.colorMode,
+      colorVariant:  "FIDELITY",
+      customColor:   theme.palette.primary,
+      roundness:     theme.roundness,
+      designMd:      md,
     },
   };
 
@@ -186,10 +276,10 @@ async function syncDesignSystem(projectId, state) {
 
   if (existing) {
     await client.callTool("update_design_system", { projectId, name: existing.name, designSystem });
-    console.log(`Design system updated: "${designSystem.displayName}"`);
+    console.log(`Design system updated: "${displayName}"`);
   } else {
     await client.callTool("create_design_system", { projectId, designSystem });
-    console.log(`Design system created: "${designSystem.displayName}"`);
+    console.log(`Design system created: "${displayName}"`);
   }
 }
 
@@ -227,15 +317,40 @@ if (!state.projectId) {
   console.log(`Reusing project ${state.projectId}`);
 }
 
-await syncDesignSystem(state.projectId, state);
+// Pick a fresh random theme and build the variation-seeded prompt
+const theme = randomizeTheme();
+console.log(`\n┌─ Design Variation ─────────────────────────────────`);
+console.log(`│  Palette   : ${theme.palette.name} (${theme.palette.primary})`);
+console.log(`│  Archetype : [${theme.archetype.id}] ${theme.archetype.name}`);
+console.log(`│  Headline  : ${theme.headlineFont}`);
+console.log(`│  Body      : ${theme.bodyFont}`);
+console.log(`│  Roundness : ${theme.roundness}`);
+console.log(`│  Mode      : ${theme.colorMode}`);
+console.log(`└────────────────────────────────────────────────────\n`);
+
+const FINAL_PROMPT = [
+  PROMPT,
+  "",
+  `--- DESIGN VARIATION SEED [${theme.archetype.id}] ---`,
+  `Style archetype: "${theme.archetype.name}"`,
+  theme.archetype.description,
+  `Color palette: ${theme.palette.name}. Primary ${theme.palette.primary}, Secondary ${theme.palette.secondary}, Tertiary ${theme.palette.tertiary}.`,
+  theme.colorMode === "DARK"
+    ? "Color mode: DARK — use dark backgrounds with light/white text throughout the entire page."
+    : "Color mode: LIGHT — use white and very light backgrounds with rich dark text.",
+  "This variation seed must directly influence: section background choices, layout density, image treatment style, card arrangement, and overall visual rhythm. Every section should feel cohesive with the chosen archetype.",
+  `--- END SEED ---`,
+].join("\n").trim();
+
+await syncDesignSystem(state.projectId, state, theme);
 
 console.log("Generating screen (30-90s)...");
-let raw = await generate(state.projectId, PROMPT);
+let raw = await generate(state.projectId, FINAL_PROMPT);
 let screens = findScreens(raw);
 
 if (screens.length === 0) {
   console.log("First call produced only a design system; generating again...");
-  raw = await generate(state.projectId, PROMPT);
+  raw = await generate(state.projectId, FINAL_PROMPT);
   screens = findScreens(raw);
 }
 
@@ -269,7 +384,16 @@ await writeFile(`${runDir}/manifest.json`, JSON.stringify({
   screenId: screen.id,
   screenTitle: screen.title,
   designSystemId: state.designSystemId ?? null,
-  prompt: PROMPT,
+  theme: {
+    palette:      theme.palette.name,
+    primaryColor: theme.palette.primary,
+    archetype:    `[${theme.archetype.id}] ${theme.archetype.name}`,
+    headlineFont: theme.headlineFont,
+    bodyFont:     theme.bodyFont,
+    roundness:    theme.roundness,
+    colorMode:    theme.colorMode,
+  },
+  prompt: FINAL_PROMPT,
 }, null, 2));
 
 await writeFile(`${OUT_DIR}/latest.txt`, runDir);
